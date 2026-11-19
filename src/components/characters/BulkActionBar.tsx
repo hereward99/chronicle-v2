@@ -57,7 +57,7 @@ export function BulkActionBar({ selectedIds, onClear, sessions, stories, coterie
     supabase.from(cfg.table).select(`${cfg.fk}, character_id`).in("character_id", selectedIds).then(({ data }) => {
       if (cancelled) return;
       const m = new Map<string, number>();
-      ((data as Record<string, string>[] | null) ?? []).forEach(r => m.set(r[cfg.fk], (m.get(r[cfg.fk]) ?? 0) + 1));
+      ((data as unknown as Record<string, string>[] | null) ?? []).forEach(r => m.set(r[cfg.fk], (m.get(r[cfg.fk]) ?? 0) + 1));
       setCounts(m);
     });
     return () => { cancelled = true; };
