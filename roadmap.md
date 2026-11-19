@@ -16,7 +16,8 @@
 - [ ] Saved views: verify on the signed-in Characters page (blocked: no managed browser session for the shared external backend)
 - [x] Phase 4a: two-pane character preview — desktop pane and mobile sheet; isolated browser checks pass for navigation, independent selection, edit callback, links and offline editing guard at desktop and 375 px
 - [ ] Character preview: verify with real chronicle data on the signed-in Characters page (blocked: shared external backend has no available authenticated test session; live browser redirects to /auth)
-- [ ] Phase 4a: bulk removal and selected-character PDF export
+- [x] Phase 4a: bulk removal and selected-character PDF export
 - [x] Phase 4a: Locations two-pane preview — desktop pane/mobile sheet, geographic-order navigation, filtered preview clearing, full-page/map/mention links and edit callback; isolated page checks pass at desktop, 1044 px and 375 px
 - [ ] Location preview: verify with real chronicle data (blocked: live browser redirects to sign-in; no authenticated session is available for the shared external backend)
-- [ ] Phase 4a: Stories two-pane views
+- [x] Phase 4a: Stories two-pane preview (pane/sheet, tab-aware prev/next, linked characters and sessions)
+- [ ] Story preview: verify with real chronicle data (blocked: preview redirects to sign-in)

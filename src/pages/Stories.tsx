@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { StoryPreview } from "@/components/stories/StoryPreview";
+import { useCharacters } from "@/hooks/useCharacters";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@/components/onboarding/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -13,7 +15,7 @@ import { statusBadgeClass } from "@/lib/statusColors";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, BookOpen, Clock, Users, Eye, Pencil, FileText } from "lucide-react";
+import { Plus, Search, BookOpen, Clock, Users, Eye, Pencil, FileText, PanelRight } from "lucide-react";
 
 import { ChronicleDate } from "@/components/ChronicleDate";
 import { StoryCardSkeleton } from "@/components/skeletons/CardSkeleton";
@@ -38,6 +40,9 @@ const Stories = () => {
   const { searchQuery: highlightQuery } = useSearchHighlight();
   const { getCharactersForPlot } = usePlotCharacters();
   const { sessions } = useSessions();
+  const { characters } = useCharacters();
+  const [tab, setTab] = useState("all");
+  const [previewIdentity, setPreviewIdentity] = useState<{ id: string; chronicleId: string } | null>(null);
 
   const getCharacterCountForPlot = (plotId: string) => {
     return getCharactersForPlot(plotId).length;
@@ -66,6 +71,15 @@ const Stories = () => {
 
     return filtered;
   };
+
+  const orderedStories = getFilteredStories(tab);
+  const previewPosition = previewIdentity ? orderedStories.findIndex(p => p.id === previewIdentity.id && p.chronicle_id === previewIdentity.chronicleId) : -1;
+  const preview = previewPosition >= 0 ? orderedStories[previewPosition] : null;
+  useEffect(() => {
+    if (!loading && previewIdentity && previewPosition < 0) setPreviewIdentity(null);
+  }, [loading, previewIdentity, previewPosition]);
+  const showPreview = (p: Plot) => setPreviewIdentity({ id: p.id, chronicleId: p.chronicle_id });
+  const gridCols = preview ? "md:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3";
 
   const getImageAttachments = (attachments: any[]) => {
     return attachments?.filter(att => {
@@ -103,6 +117,9 @@ const Stories = () => {
         }
         actions={
           <>
+            <CardIconAction label={`Preview ${story.title}`} onClick={() => showPreview(story)}>
+              <PanelRight className="h-4 w-4" />
+            </CardIconAction>
             <CardIconAction label="View story" onClick={() => navigate(`/stories/${story.id}`)}>
               <Eye className="h-4 w-4" />
             </CardIconAction>
@@ -219,7 +236,8 @@ const Stories = () => {
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue="all" className="space-y-4">
+      <div className={preview ? "grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]" : "min-w-0"}>
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4 min-w-0">
         <TabsList className="bg-secondary">
           <TabsTrigger value="all">All Stories</TabsTrigger>
           <TabsTrigger value="active">Active</TabsTrigger>
@@ -233,7 +251,7 @@ const Stories = () => {
               {[...Array(6)].map((_, i) => <StoryCardSkeleton key={i} />)}
             </div>
           ) : getFilteredStories().length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className={`grid gap-4 ${gridCols}`}>
               {getFilteredStories().map(renderStoryCard)}
             </div>
           ) : searchTerm ? (
@@ -266,7 +284,7 @@ const Stories = () => {
               {[...Array(3)].map((_, i) => <StoryCardSkeleton key={i} />)}
             </div>
           ) : getFilteredStories('active').length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className={`grid gap-4 ${gridCols}`}>
               {getFilteredStories('active').map(renderStoryCard)}
             </div>
           ) : (
@@ -282,7 +300,7 @@ const Stories = () => {
               {[...Array(3)].map((_, i) => <StoryCardSkeleton key={i} />)}
             </div>
           ) : getFilteredStories('planned').length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className={`grid gap-4 ${gridCols}`}>
               {getFilteredStories('planned').map(renderStoryCard)}
             </div>
           ) : (
@@ -298,7 +316,7 @@ const Stories = () => {
               {[...Array(3)].map((_, i) => <StoryCardSkeleton key={i} />)}
             </div>
           ) : getFilteredStories('completed').length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className={`grid gap-4 ${gridCols}`}>
               {getFilteredStories('completed').map(renderStoryCard)}
             </div>
           ) : (
@@ -308,6 +326,14 @@ const Stories = () => {
           )}
         </TabsContent>
       </Tabs>
+      {preview && <StoryPreview story={preview} position={previewPosition} total={orderedStories.length}
+        characters={getCharactersForPlot(preview.id).map(id => ({ id, label: characters.find(c => c.id === id)?.name ?? "Unknown" }))}
+        sessions={sessions.filter(x => x.plot_id === preview.id).map(x => ({ id: x.id, label: x.title }))}
+        onClose={() => setPreviewIdentity(null)}
+        onPrevious={() => showPreview(orderedStories[previewPosition - 1] ?? preview)}
+        onNext={() => showPreview(orderedStories[previewPosition + 1] ?? preview)}
+        onEdit={setEditingPlot} />}
+      </div>
 
       <ViewPlotDialog
         plot={viewingPlot}
