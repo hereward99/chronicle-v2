@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,21 @@ export function BulkActionBar({ selectedIds, onClear, sessions, stories, coterie
   const { toast } = useToast();
   const isOnline = typeof navigator === "undefined" ? true : navigator.onLine;
 
+  const [counts, setCounts] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (mode !== "remove" || !target) { setCounts(null); return; }
+    let cancelled = false;
+    setCounts(null);
+    const cfg = CONFIG[removeKind];
+    supabase.from(cfg.table).select(`${cfg.fk}, character_id`).in("character_id", selectedIds).then(({ data }) => {
+      if (cancelled) return;
+      const m = new Map<string, number>();
+      ((data as Record<string, string>[] | null) ?? []).forEach(r => m.set(r[cfg.fk], (m.get(r[cfg.fk]) ?? 0) + 1));
+      setCounts(m);
+    });
+    return () => { cancelled = true; };
+  }, [mode, target, removeKind, selectedIds.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const effective: Target | null = mode === "remove" && target ? removeKind : target;
   const options = useMemo(() => {
     switch (effective) {
@@ -59,6 +74,10 @@ export function BulkActionBar({ selectedIds, onClear, sessions, stories, coterie
       default: return [];
     }
   }, [effective, sessions, stories, coteries, factions, statuses]);
+
+  const shownOptions = mode === "remove"
+    ? (counts ? options.filter(o => counts.has(o.id)).map(o => ({ ...o, label: `${o.label} (${counts.get(o.id)} of ${selectedIds.length})` })) : [])
+    : options;
 
   const open = (t: Target) => { setMode("add"); setTarget(t); setChoice("__none__"); setRole(""); };
   const refresh = () => INVALIDATE.forEach(k => qc.invalidateQueries({ queryKey: [k] }));
@@ -183,20 +202,25 @@ export function BulkActionBar({ selectedIds, onClear, sessions, stories, coterie
                 </SelectContent>
               </Select>
             )}
+            {mode === "remove" && !counts && <p className="text-sm text-muted-foreground">Checking where they belong…</p>}
+            {mode === "remove" && counts && shownOptions.length === 0 ? (
+              <p className="text-sm text-muted-foreground">None of the selected characters are in a {CONFIG[removeKind].label}.</p>
+            ) : (mode === "add" || counts) && (
             <Select value={choice} onValueChange={setChoice}>
               <SelectTrigger><SelectValue placeholder="Choose…" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="__none__">Choose…</SelectItem>
-                {options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}
+                {shownOptions.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}
               </SelectContent>
             </Select>
+            )}
             {mode === "add" && (target === "coterie" || target === "faction") && (
               <Input placeholder="Role (optional)" value={role} onChange={e => setRole(e.target.value)} maxLength={80} />
             )}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setTarget(null)}>Cancel</Button>
-            <Button onClick={apply} variant={mode === "remove" ? "destructive" : "default"} disabled={busy || choice === "__none__" || !isOnline}>{busy ? "Applying…" : mode === "remove" ? "Remove" : "Apply"}</Button>
+            <Button onClick={apply} variant={mode === "remove" ? "destructive" : "default"} disabled={busy || choice === "__none__" || (mode === "remove" && !counts) || !isOnline}>{busy ? "Applying…" : mode === "remove" ? "Remove" : "Apply"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
