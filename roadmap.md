@@ -20,4 +20,4 @@
 - [x] Phase 4a: Locations two-pane preview — desktop pane/mobile sheet, geographic-order navigation, filtered preview clearing, full-page/map/mention links and edit callback; isolated page checks pass at desktop, 1044 px and 375 px
 - [ ] Location preview: verify with real chronicle data (blocked: live browser redirects to sign-in; no authenticated session is available for the shared external backend)
 - [x] Phase 4a: Stories two-pane preview (pane/sheet, tab-aware prev/next, linked characters and sessions)
-- [ ] Story preview: verify with real chronicle data (blocked: preview redirects to sign-in)
+- [x] Story preview removed by choice (tiles already show the same content)
