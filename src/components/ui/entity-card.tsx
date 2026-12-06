@@ -90,8 +90,9 @@ export interface EntityCardHeaderBarProps
 /**
  * Standard header layout for entity cards:
  *
- *   [leading] [title …………………… badge] [actions]
- *             [subtitle ……………]
+ *   [badge ……………………………… actions]
+ *   [leading] [title, wraps between words]
+ *             [subtitle, one line]
  *
  * Either or both of `badge` and `actions` are optional.
  */
@@ -107,37 +108,32 @@ export function EntityCardHeaderBar({
   ...rest
 }: EntityCardHeaderBarProps) {
   return (
-    <CardHeader className={cn("pb-3", headerClassName)}>
-      <div
-        className={cn("flex items-start justify-between gap-3", className)}
-        {...rest}
-      >
-        <div className="flex items-start gap-3 min-w-0 flex-1">
-          {leading && <div className="shrink-0 mt-0.5">{leading}</div>}
-          <div className="min-w-0 flex-1 space-y-1">
-            <CardTitle
-              className={cn(
-                "text-lg text-foreground leading-tight break-words",
-                titleClassName,
-              )}
-            >
-              {title}
-            </CardTitle>
-            {subtitle && (
-              <div className="text-sm text-muted-foreground flex items-center gap-2 flex-wrap min-w-0">
-                {subtitle}
-              </div>
-            )}
-          </div>
+    <CardHeader className={cn("pb-3 space-y-2", headerClassName)}>
+      {(actions || badge) && (
+        <div className="flex items-center justify-between gap-2 min-h-8">
+          <div className="min-w-0">{badge}</div>
+          {actions && (
+            <div className="flex items-center gap-1 shrink-0">{actions}</div>
+          )}
         </div>
-        {(actions || badge) && (
-          <div className="flex flex-col items-end gap-2 shrink-0 self-start">
-            {actions && (
-              <div className="flex items-center gap-1">{actions}</div>
+      )}
+      <div className={cn("flex items-start gap-3", className)} {...rest}>
+        {leading && <div className="shrink-0 mt-0.5">{leading}</div>}
+        <div className="min-w-0 flex-1 space-y-1">
+          <CardTitle
+            className={cn(
+              "text-lg text-foreground leading-tight break-normal hyphens-none [overflow-wrap:break-word]",
+              titleClassName,
             )}
-            {badge && <div>{badge}</div>}
-          </div>
-        )}
+          >
+            {title}
+          </CardTitle>
+          {subtitle && (
+            <div className="text-sm text-muted-foreground flex items-center gap-2 min-w-0 overflow-hidden whitespace-nowrap [&>span]:truncate">
+              {subtitle}
+            </div>
+          )}
+        </div>
       </div>
     </CardHeader>
   );
