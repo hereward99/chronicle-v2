@@ -25,7 +25,7 @@ const SHARED: Record<string, string> = {
   // Planning / future
   planned: "bg-info text-info-foreground hover:bg-info/90 border-transparent",
   // Unknown
-  unknown: "bg-accent text-accent-foreground hover:bg-accent/90 border-transparent",
+  unknown: "bg-warning text-warning-foreground hover:bg-warning/90 border-transparent",
   // Closed / inactive
   completed: NEUTRAL,
   inactive: NEUTRAL,
