@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowUpDown } from "lucide-react";
 import type { Character } from "@/hooks/useCharacters";
 import { Button } from "@/components/ui/button";
+import { statusBadgeClass } from "@/lib/statusColors";
 
 interface Props {
   characters: Character[];
@@ -66,7 +67,7 @@ export function CharacterTable({ characters, selected, onToggle, onToggleAll, on
                 </td>
                 <td className="px-3 py-2 text-muted-foreground">{c.clan}</td>
                 <td className="px-3 py-2 text-muted-foreground">{c.type}</td>
-                <td className="px-3 py-2"><Badge variant="outline">{c.status}</Badge></td>
+                <td className="px-3 py-2"><Badge className={statusBadgeClass("character", c.status)}>{c.status}</Badge></td>
                 <td className="px-3 py-2 text-muted-foreground">{coterieNames(c.id) || "—"}</td>
                 <td className="px-3 py-2 text-muted-foreground">{factionNames(c.id) || "—"}</td>
               </tr>
