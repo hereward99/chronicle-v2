@@ -21,3 +21,4 @@
 - [ ] Location preview: verify with real chronicle data (blocked: live browser redirects to sign-in; no authenticated session is available for the shared external backend)
 - [x] Phase 4a: Stories two-pane preview (pane/sheet, tab-aware prev/next, linked characters and sessions)
 - [x] Story preview removed by choice (tiles already show the same content)
+- [x] Stacked tile headers: status/actions above unclamped, whole-word-wrapped names; isolated visual checks at desktop, tablet and phone portrait/landscape pass (signed-in list pages remain unverified).

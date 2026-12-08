@@ -77,9 +77,9 @@ export interface EntityCardHeaderBarProps
   title: React.ReactNode;
   /** Optional subtitle row (clan, date, location, etc.). */
   subtitle?: React.ReactNode;
-  /** Status badge / metadata badge slot, top-right of the text block. */
+  /** Status badge / metadata badge slot, left of the separate top row. */
   badge?: React.ReactNode;
-  /** Icon-only action buttons; rendered in a flex row, top-right. */
+  /** Icon-only action buttons; right of the separate top row. */
   actions?: React.ReactNode;
   /** Extra class names for the title element. */
   titleClassName?: string;
