@@ -58,6 +58,7 @@ A **Save battle account** button opens one small dialog with:
 - Respect the existing 3,000-character Session-summary limit, including when appending. Show a validation message instead of truncating either the old summary or the new account.
 - Use the existing `createSession` and `updateSession` hooks so chronicle scoping, validation, cache invalidation, and notifications remain consistent. Disable saving while offline and preserve the dialog content after a failed save.
 - After success, show a link to the affected Session. Saving an account does not clear the board.
+- A newly created record is an ordinary Session: it appears in the Sessions list, has the normal detail page, and can subsequently use the existing Edit dialog and Session Recorder like any other Session.
 
 No Session schema change is needed. The battle account is ordinary user-authored Session summary text.
 
