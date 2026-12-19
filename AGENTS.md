@@ -6,3 +6,5 @@
 - Keep character preview identity in the owning list, derive its content from current filtered chronicle data, and reuse one preview body in a desktop pane or mobile sheet; this avoids stale copies and keeps bulk selection independent.
 - Keep location preview identity scoped to the owning list's chronicle, derive navigation from the filtered geographic order, and reuse one body in the desktop pane and mobile sheet; this prevents stale previews without changing detail routes or editor persistence.
 - Entity tile headers put status and actions on their own top row above a full-width title that wraps only between words and is never clamped; this keeps long names legible at any width.
+
+- Keep the battle module as chronicle-keyed, in-memory snapshots and save only optional accounts via existing Session hooks; this prevents combat edits changing character sheets or shared V1 storage.

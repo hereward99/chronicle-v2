@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 export type AIProvider = 'lovable' | 'google' | 'ollama';
 
-interface GeneratorSettings {
+export interface GeneratorSettings {
   provider: AIProvider;
   /** @deprecated kept for migration of older stored settings */
   useLocalLLM: boolean;

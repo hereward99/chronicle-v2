@@ -13,6 +13,7 @@ import Relationships from "./pages/Relationships";
 import Stories from "./pages/Stories";
 import Sessions from "./pages/Sessions";
 import Generator from "./pages/Generator";
+import BattleTracker from "./pages/BattleTracker";
 import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
@@ -173,6 +174,7 @@ const App = () => (
             {import.meta.env.DEV && (
               <Route path="/dev/kitchen-sink" element={<Layout><KitchenSink /></Layout>} />
             )}
+            <Route path="/battle" element={<ProtectedRoute><Layout><BattleTracker /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

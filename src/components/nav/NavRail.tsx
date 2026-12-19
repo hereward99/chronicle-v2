@@ -27,6 +27,7 @@ import {
   Clock,
   MapPin,
   Dices,
+  Swords,
   Search,
   ChevronsLeft,
   ChevronsRight,
@@ -57,6 +58,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Tools",
     items: [
+      { name: "Battle Tracker", href: "/battle", icon: Swords },
       { name: "Dice Roller", href: "/dice", icon: Dices },
       { name: "Generator", href: "/generator", icon: Sparkles },
       { name: "Import & Export", href: "/import", icon: FileDown },
