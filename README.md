@@ -66,7 +66,7 @@ Simply open [Lovable](https://lovable.dev/projects/e1485e69-2bcb-4d99-ba3d-30e88
 
 ## Can I connect a custom domain to my Lovable project?
 
-Yes, you can!
+Yes, you can.
 
 To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
