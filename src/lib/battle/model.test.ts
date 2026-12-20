@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import type { Character } from '@/hooks/useCharacters';
 import { appendAccount, boxes, bounded, characterSnapshot, cycleBox, emptyOpponent, generatedOpponent, moveParticipant, resizeBoxes, sortInitiative } from './model';
-const character = { id: 'pc', name: 'Alice', clan: 'Brujah', type: 'PC', health_max: 5, health_superficial: 2, health_aggravated: 1, hunger: 0, strength: 3, skills: { brawl: { rating: 2 } } } as Character;
+const character: Character = {
+  id: 'pc', name: 'Alice', clan: 'Brujah', type: 'PC',
+  generation: null, status: 'Active', concept: null, sire: null,
+  coterie: null, avatar_url: null, chronicle_id: 'test-chronicle', user_id: 'test-user',
+  created_at: '2026-12-20T00:00:00Z', updated_at: '2026-12-20T00:00:00Z',
+  health_max: 5, health_superficial: 2, health_aggravated: 1, hunger: 0,
+  strength: 3, skills: { brawl: { rating: 2 } },
+};
 describe('temporary battle rules', () => {
   it('copies characters without sharing trackers and preserves zero Hunger', () => { const p = characterSnapshot(character); expect(p.side).toBe('Players'); expect(p.sourceId).toBe('pc'); expect(p.hunger).toBe(0); expect(p.pool).toBe(5); p.health[0] = 0; expect(character.health_aggravated).toBe(1); });
   it('defaults existing NPCs to adversaries', () => { expect(characterSnapshot({ ...character, type: 'NPC' }).side).toBe('Adversaries'); });
