@@ -15,7 +15,7 @@ export function GenerateOpponent({ provider, generate, onReview, onClose }: { pr
   const active = useRef(true);
   useEffect(() => () => { active.current = false; }, []);
   const { isOnline } = useOnlineStatus();
-  return <Dialog open onOpenChange={o => { if (!o) onClose(); }}><DialogContent size="sm"><DialogHeader><DialogTitle>Generate opponent</DialogTitle><DialogDescription>Using {provider}. Review before adding; never saved to Characters.</DialogDescription></DialogHeader>
+  return <Dialog open onOpenChange={o => { if (!o) onClose(); }}><DialogContent size="sm"><DialogHeader><DialogTitle>Generate opponent</DialogTitle><DialogDescription>Using {provider}. Nothing is saved unless you choose Save to Characters.</DialogDescription></DialogHeader>
     <BattleSelect label="Creature type" value={creature} options={['Human','Kindred','Ghoul','Other']} onChange={v => setCreature(v as Creature)} />
     <div className="space-y-1"><Label htmlFor="opponent-description">Quick description</Label><Textarea id="opponent-description" placeholder="A wary dockside enforcer carrying a heavy chain…" value={description} maxLength={2000} onChange={e => setDescription(e.target.value)} disabled={busy} /></div>
     {error && <p role="alert" className="text-destructive">{error}</p>}

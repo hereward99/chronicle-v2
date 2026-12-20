@@ -28,6 +28,7 @@ import LocationDetail from "./pages/LocationDetail";
 import CoterieDetail from "./pages/CoterieDetail";
 import FactionDetail from "./pages/FactionDetail";
 import KitchenSink from "./pages/KitchenSink";
+import BattleSaveCheck from "./pages/BattleSaveCheck";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -172,7 +173,10 @@ const App = () => (
             <Route path="/coteries/:id" element={<ProtectedRoute><Layout><CoterieDetail /></Layout></ProtectedRoute>} />
             <Route path="/factions/:id" element={<ProtectedRoute><Layout><FactionDetail /></Layout></ProtectedRoute>} />
             {import.meta.env.DEV && (
-              <Route path="/dev/kitchen-sink" element={<Layout><KitchenSink /></Layout>} />
+              <>
+                <Route path="/dev/kitchen-sink" element={<Layout><KitchenSink /></Layout>} />
+                <Route path="/dev/battle-save-check" element={<Layout><BattleSaveCheck /></Layout>} />
+              </>
             )}
             <Route path="/battle" element={<ProtectedRoute><Layout><BattleTracker /></Layout></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

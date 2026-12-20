@@ -6,13 +6,13 @@ import { useSessions } from '@/hooks/useSessions';
 import { usePlots } from '@/hooks/usePlots';
 import { useGeneratorSettings } from '@/hooks/useGeneratorSettings';
 import { generateNPC } from '@/lib/generateNPC';
-import { appendAccount } from '@/lib/battle/model';
+import { appendAccount, characterInputFromGeneratedOpponent } from '@/lib/battle/model';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function BattleTracker() {
   const { currentChronicle, loading: chronicleLoading } = useChronicles();
-  const { characters, loading } = useCharacters();
+  const { characters, loading, createCharacter } = useCharacters();
   const { sessions, createSession, updateSession } = useSessions();
   const { plots } = usePlots();
   const { settings } = useGeneratorSettings();
@@ -34,5 +34,5 @@ export default function BattleTracker() {
     const session = await createSession({ title, date_played: request.date, summary: appendAccount(null, request.account), chronicle_id: chronicleId, plot_id: request.storyId, experience_awarded: 0 });
     return session.id;
   };
-  return <BattleBoard key={chronicleId} characters={characters.filter(c => c.chronicle_id === chronicleId)} sessions={sessions.filter(s => s.chronicle_id === chronicleId)} stories={plots.filter(p => p.chronicle_id === chronicleId)} provider={settings.provider === 'google' ? 'Google Gemini' : settings.provider === 'ollama' ? 'Ollama' : 'Built-in AI'} generate={prompt => generateNPC(prompt, settings)} saveAccount={saveAccount} />;
+  return <BattleBoard key={chronicleId} characters={characters.filter(c => c.chronicle_id === chronicleId)} sessions={sessions.filter(s => s.chronicle_id === chronicleId)} stories={plots.filter(p => p.chronicle_id === chronicleId)} provider={settings.provider === 'google' ? 'Google Gemini' : settings.provider === 'ollama' ? 'Ollama' : 'Built-in AI'} generate={prompt => generateNPC(prompt, settings)} saveCharacter={async participant => { if (!navigator.onLine) throw new Error('Reconnect to save this character.'); return createCharacter(characterInputFromGeneratedOpponent(participant, chronicleId)); }} saveAccount={saveAccount} />;
 }
