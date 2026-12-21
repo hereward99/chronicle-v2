@@ -24,3 +24,5 @@
 - [x] Stacked tile headers: status/actions above unclamped, whole-word-wrapped names; isolated visual checks at desktop, tablet and phone portrait/landscape pass (signed-in list pages remain unverified).
 
 - [ ] Lightweight battle tracker: temporary board, character/adversary picker, manual/AI opponents, Session account saving, tests and desktop/mobile checks
+- [x] Battle generated opponents: explicit Save to Characters from review or board; full generated data retained, duplicate prevention, visible failure/retry, and offline guard checked with unit tests and isolated desktop/mobile interactions; temporary test page removed
+- [ ] Battle character saving: verify a real saved NPC in the signed-in chronicle (blocked: no authenticated browser session for the shared external backend)

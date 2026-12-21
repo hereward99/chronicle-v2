@@ -34,6 +34,7 @@ export function BattleBoard({ characters, sessions, stories, provider, generate,
   const [picker, setPicker] = useState(false), [generating, setGenerating] = useState(false), [account, setAccount] = useState(false);
   const [editing, setEditing] = useState<Combatant | null>(null), [clear, setClear] = useState(false), [saved, setSaved] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [characterSaveError, setCharacterSaveError] = useState('');
   const saving = useRef(new Set<string>());
   const available = characters.filter(c => !participants.some(p => p.sourceId === c.id));
   const pcs = available.filter(c => c.type === 'PC');
@@ -44,11 +45,15 @@ export function BattleBoard({ characters, sessions, stories, provider, generate,
     if (saving.current.has(participant.id)) throw new Error('This opponent is already being saved.');
     saving.current.add(participant.id);
     setSavingId(participant.id);
+    setCharacterSaveError('');
     try {
       const character = await saveCharacter(participant);
       setParticipants(list => list.map(item => item.id === participant.id ? { ...item, sourceId: character.id } : item));
       setEditing(current => current?.id === participant.id ? { ...current, sourceId: character.id } : current);
       return { ...participant, sourceId: character.id };
+    } catch (error) {
+      setCharacterSaveError(error instanceof Error ? error.message : 'Could not save this character. Your opponent is still on the board.');
+      throw error;
     } finally {
       saving.current.delete(participant.id);
       setSavingId(current => current === participant.id ? null : current);
@@ -61,6 +66,7 @@ export function BattleBoard({ characters, sessions, stories, provider, generate,
       <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setPicker(true)}><Users />Add existing characters</Button><Button variant="outline" disabled={!pcs.length} onClick={() => add(pcs.map(characterSnapshot))}>Add all PCs</Button><Button variant="outline" onClick={() => setEditing(emptyOpponent())}><Plus />Add manually</Button><Button variant="outline" onClick={() => setGenerating(true)}><Sparkles />Generate opponent</Button></div>
       <div className="flex flex-wrap gap-2 border-t border-border pt-3"><Button variant="ghost" disabled={participants.length < 2} onClick={() => setParticipants(sortInitiative)}><ArrowDownWideNarrow />Sort by initiative</Button><Button variant="outline" disabled={!participants.length} onClick={() => setAccount(true)}><FileText />Save battle account</Button><Button variant="ghost" disabled={!participants.length} onClick={() => setClear(true)}><Trash2 />Clear board</Button></div>
     </section>
+    {characterSaveError && <p role="alert" className="text-sm text-destructive">{characterSaveError}</p>}
     {participants.length ? <><p className="text-xs text-muted-foreground">Tap a box: empty → / Superficial → × Aggravated → empty. Initiative is manual; use Sort or the arrows.</p><ol className="space-y-3" aria-label="Battle participants">{participants.map((p, index) => <li key={p.id} aria-label={p.name} className={cn('bg-card border rounded-lg p-3 sm:p-4 border-l-4', p.side === 'Players' ? 'border-border border-l-info' : p.side === 'Adversaries' ? 'border-border border-l-destructive' : 'border-border')}>
       <div className="flex flex-col xl:flex-row gap-4 xl:items-start">
         <div className="flex gap-3 xl:w-64 shrink-0 min-w-0"><div className="w-14 shrink-0 space-y-1"><span className="text-[10px] font-label text-muted-foreground">INIT.</span><Input type="number" aria-label={`Initiative for ${p.name}`} className="px-1 text-center h-9" value={p.initiative} onChange={e => update({ ...p, initiative: bounded(e.target.value, 0, -999, 999) })} /><div className="flex"><Button variant="ghost" className="h-8 w-7 p-0" disabled={index === 0} aria-label={`Move ${p.name} up`} onClick={() => setParticipants(list => moveParticipant(list, p.id, -1))}><ArrowUp /></Button><Button variant="ghost" className="h-8 w-7 p-0" disabled={index === participants.length - 1} aria-label={`Move ${p.name} down`} onClick={() => setParticipants(list => moveParticipant(list, p.id, 1))}><ArrowDown /></Button></div></div>
