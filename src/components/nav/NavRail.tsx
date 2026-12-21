@@ -114,7 +114,7 @@ export function NavRail({ pinned, onTogglePinned }: NavRailProps) {
               <DropdownMenuTrigger asChild>
                 <button
                   className={cn(
-                    "flex items-center gap-2 w-full rounded-md border border-border bg-surface-2 px-2 py-2 text-left transition-colors hover:bg-secondary",
+                    "flex items-center gap-2 w-full h-9 rounded-md border border-border bg-surface-2 px-2 text-left transition-colors hover:bg-secondary",
                     !expanded && "justify-center px-0"
                   )}
                   aria-label="Switch chronicle"
@@ -162,7 +162,7 @@ export function NavRail({ pinned, onTogglePinned }: NavRailProps) {
               <button
                 onClick={openSearch}
                 className={cn(
-                  "flex items-center w-full gap-2 rounded-md border border-border bg-surface-2 px-2 py-2 text-muted-foreground text-sm hover:text-foreground hover:bg-secondary transition-colors",
+                  "flex items-center w-full gap-2 h-9 rounded-md border border-border bg-surface-2 px-2 text-muted-foreground text-sm hover:text-foreground hover:bg-secondary transition-colors",
                   !expanded && "justify-center px-0"
                 )}
                 aria-label="Search"
@@ -180,24 +180,33 @@ export function NavRail({ pinned, onTogglePinned }: NavRailProps) {
             </TooltipTrigger>
             {!expanded && <TooltipContent side="right">Search (⌘K)</TooltipContent>}
           </Tooltip>
-          {expanded && (
-            <p className="px-1 pt-2 text-[11px] text-muted-foreground/70 text-center">
-              Press <kbd className="px-1 rounded border border-border bg-muted text-[10px]">?</kbd> for shortcuts
-            </p>
-          )}
+          <p
+            className={cn(
+              "px-1 pt-2 text-[11px] text-muted-foreground/70 text-center whitespace-nowrap",
+              !expanded && "invisible"
+            )}
+            aria-hidden={!expanded}
+          >
+            Press <kbd className="px-1 rounded border border-border bg-muted text-[10px]">?</kbd> for shortcuts
+          </p>
         </div>
 
         {/* Groups */}
-        <div className="flex-1 overflow-y-auto px-2 py-3 space-y-4">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3 space-y-4">
           {navGroups.map((group) => (
             <div key={group.label}>
-              {expanded ? (
-                <p className="px-2 pb-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70 font-label">
+              <div className="relative px-2 pb-1">
+                <p
+                  className={cn(
+                    "text-[10px] uppercase tracking-[0.18em] text-muted-foreground/70 font-label whitespace-nowrap",
+                    !expanded && "invisible"
+                  )}
+                  aria-hidden={!expanded}
+                >
                   {group.label}
                 </p>
-              ) : (
-                <div className="mx-3 mb-2 border-t border-border/60" />
-              )}
+                {!expanded && <div className="absolute inset-x-1 top-1/2 border-t border-border/60" />}
+              </div>
               <ul className="space-y-1">
                 {group.items.map((item) => {
                   const isActive =
@@ -212,7 +221,7 @@ export function NavRail({ pinned, onTogglePinned }: NavRailProps) {
                           <Link
                             to={item.href}
                             className={cn(
-                              "relative flex items-center gap-3 rounded-md py-2 transition-colors group",
+                              "relative flex items-center gap-3 rounded-md h-9 transition-colors group",
                               expanded ? "px-2" : "justify-center px-0",
                               isActive
                                 ? "bg-secondary text-gold"
@@ -239,23 +248,29 @@ export function NavRail({ pinned, onTogglePinned }: NavRailProps) {
         </div>
 
         {/* Footer */}
-        <div className={cn("border-t border-border/70 p-2 space-y-2", !expanded && "px-1.5")}>
-          {expanded && (
-            <div className="px-2 py-1.5 rounded-md bg-surface-2">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-label">Signed in as</p>
-              <p className="text-xs text-foreground truncate" title={user?.email || "Unknown"}>
-                {user?.email || "Unknown"}
-              </p>
-            </div>
-          )}
-          <div className={cn("flex items-center gap-1", !expanded && "flex-col")}>
+        <div className="border-t border-border/70 p-2 space-y-2">
+          <div
+            className={cn("px-2 py-1.5 rounded-md bg-surface-2", !expanded && "invisible")}
+            aria-hidden={!expanded}
+          >
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-label whitespace-nowrap">
+              Signed in as
+            </p>
+            <p className="text-xs text-foreground truncate" title={user?.email || "Unknown"}>
+              {user?.email || "Unknown"}
+            </p>
+          </div>
+          <div className="flex flex-col gap-1">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
-                  size={expanded ? "sm" : "icon"}
+                  size="icon"
                   onClick={signOut}
-                  className={cn("text-muted-foreground hover:text-foreground", expanded && "flex-1 justify-start")}
+                  className={cn(
+                    "h-10 w-full text-muted-foreground hover:text-foreground",
+                    expanded ? "justify-start px-3" : "justify-center"
+                  )}
                   aria-label="Sign out"
                 >
                   <LogOut className="h-4 w-4" />
@@ -270,7 +285,7 @@ export function NavRail({ pinned, onTogglePinned }: NavRailProps) {
                   variant="ghost"
                   size="icon"
                   onClick={onTogglePinned}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="h-10 w-full justify-center text-muted-foreground hover:text-foreground"
                   aria-label={pinned ? "Collapse navigation" : "Pin navigation open"}
                 >
                   {pinned ? <ChevronsLeft className="h-4 w-4" /> : <ChevronsRight className="h-4 w-4" />}
